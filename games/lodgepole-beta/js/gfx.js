@@ -1,5 +1,7 @@
 // Rendering engine: shared uniforms, material patching, sky, clouds, shadows, HDR post-processing.
 import * as THREE from 'three';
+import { Q } from './quality.js';
+import { wearPars, wearVert, wearFrag } from './detail.js';
 
 export const U = {
   uRmA: { value: [0, 0, 0, 0].map(() => new THREE.Vector4(0, 1e5, 1, 0)) }, uRmB: { value: [0, 0, 0, 0].map(() => new THREE.Vector4()) },
@@ -10,11 +12,12 @@ export const U = {
   uFog: { value: new THREE.Vector4(.0002, .03, 0, 1 / 9000) }, uCover: { value: .3 }, uCloudOff: { value: new THREE.Vector2() },
   uCab: { value: new THREE.Vector4(0, 0, 1, 0) }, uCabB: { value: new THREE.Vector4(2.6, 0, 2.1, 3) },
   uWin: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
-  uPIn: { value: [1, 0, .5] }, uNoise: { value: null }, uHz: { value: null }, uWinG: { value: new THREE.Vector3() }, uCanopy: { value: null }, uEnvI: { value: 1 }, uYear: { value: 1 }, uSet: { value: 0 },
+  uPIn: { value: [1, 0, .5] }, uNoise: { value: null }, uHz: { value: null }, uWinG: { value: new THREE.Vector3() }, uCanopy: { value: null }, uEnvI: { value: 1 }, uHgt: { value: null }, uYear: { value: 1 }, uSet: { value: 0 },
   uGrassA: { value: new THREE.Color() }, uGrassB: { value: new THREE.Color() }, uDry: { value: 0 }, uLeaf: { value: new THREE.Color() }, uLeafAmt: { value: 1 }, uGreen: { value: new THREE.Color(1, 1, 1) },
 };
 
 const COMMON = /* glsl */`
+#define GHC
 uniform float uTime,uWet,uCover,uEnvI,uYear,uSet; uniform vec4 uWind,uSnow,uFog,uCab,uCabB,uWin[3]; uniform vec3 uSunDir,uSunCol,uLightDir; uniform vec2 uCloudOff; uniform sampler2D uSky,uNoise,uCanopy,uHz; uniform float uPIn[3]; uniform vec3 uWinG; uniform vec4 uRmA[4],uRmB[4];
 float roomIn(vec3 p){float r=0.;for(int i=0;i<4;i++){vec2 q=p.xz-uRmA[i].xy;q=vec2(uRmA[i].z*q.x-uRmA[i].w*q.y,uRmA[i].w*q.x+uRmA[i].z*q.y);vec2 e=uRmB[i].xy-abs(q);r=max(r,smoothstep(-.02,.35,min(e.x,e.y))*step(uRmB[i].z,p.y)*step(p.y,uRmB[i].w));}return r;}
 
@@ -51,7 +54,7 @@ export function patch(m, o = {}) {
     let v = sh.vertexShader, f = sh.fragmentShader;
     v = v.replace('#include <common>', '#include <common>\n' + COMMON + 'varying vec3 vWP;' + (o.fade ? 'varying float vLodD,vBY;' : '') + (o.vpars || ''));
     if (o.vnormal) v = v.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + o.vnormal);
-    v = v.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (o.vmain || ''));
+    if (o.wear) v = v.replace('#include <common>', '#include <common>\nvarying vec3 vOP,vON;'); v = v.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (o.vmain || '') + (o.wear ? wearVert : ''));
     v = v.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
 #ifdef USE_INSTANCING
 mvPosition=instanceMatrix*mvPosition;
@@ -64,13 +67,14 @@ vLodD=distance(instanceMatrix[3].xz,cameraPosition.xz);vBY=instanceMatrix[3].y;
 vLodD=0.;vBY=modelMatrix[3].y;
 #endif` : ''}
 mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
-    f = f.replace('#include <common>', '#include <common>\n' + COMMON + 'varying vec3 vWP;' + (o.fade ? 'varying float vLodD,vBY;uniform vec4 uLod;' : '') + (o.foliage !== undefined ? 'uniform float uTrans;' : '') + (o.fpars || ''));
+    f = f.replace('#include <common>', '#include <common>\n' + COMMON + 'varying vec3 vWP;' + (o.fade ? 'varying float vLodD,vBY;uniform vec4 uLod;' : '') + (o.foliage !== undefined ? 'uniform float uTrans;' : '') + (o.fpars || '') + (o.wear ? '\n#define WEAR' : ''));
+    if (o.wear) f = f.replace('void main() {', wearPars + '\nvoid main() {');
     f = f.replace('#include <clipping_planes_fragment>', (o.fade ? `{float g=ign(gl_FragCoord.xy);if(uLod.y>0.&&g>smoothstep(uLod.x,uLod.y,vLodD))discard;if(g<=smoothstep(uLod.z,uLod.w,vLodD))discard;}` : '') + '\nfloat insideF=inCab(vWP);float cloudF=cloudShade(vWP)' + (far ? '*treeShade(vWP,' + hh + ',distance(vWP,cameraPosition))' : '') + ';float aoF=1.;');
     if (o.fcolor) f = f.replace('#include <alphamap_fragment>', o.fcolor + '\n#include <alphamap_fragment>');
     if (o.foliage !== undefined) f = f.replace('#include <lights_physical_pars_fragment>', RPF);
     if (o.flatNormal) f = f.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
     const snow = o.snow === undefined ? 1 : o.snow;
-    f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.fnormal || '') + (snow ? `
+    f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.fnormal || '') + (o.wear ? wearFrag(o.wear) : '') + (snow ? `
 {vec3 wN=inverseTransformDirection(normal,viewMatrix);float n=${o.foliage !== undefined ? 'texture2D(uNoise,vWP.xz*.83+vWP.y*.61).g*1.15-(gl_FrontFacing?0.:.55)' : 'texture2D(uNoise,vWP.xz*.21+vWP.y*.13).r'};float s=clamp(uSnow.x,0.,1.)*${snow.toFixed(2)};
 float k=smoothstep(1.-s,1.35-s,wN.y*.75+n*.35)*(1.-max(insideF,shel(vWP)*.94))*step(.001,s);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.86,.90),k);roughnessFactor=mix(roughnessFactor,.72,k);metalnessFactor*=1.-k;
 float w=uWet*(1.-max(insideF,shel(vWP)*.8))*(1.-k);diffuseColor.rgb*=1.-.38*w;roughnessFactor=mix(roughnessFactor,.32,w*.7*clamp(wN.y+.35,0.,1.));}` : ''));

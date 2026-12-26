@@ -1,5 +1,25 @@
-# Green Hill Beta: working notes
+# Green Hill Beta 0.9: notes
 
 Produced by Jack Orville Rose Jr
 
-Started from Green Hill 5.1 (`JORJ1989F11/games/lodgepole`), which is never changed. This version lives in its own folder, with its own save names (`lodgepole-beta.*`).
+Started from Green Hill 5.1 (`JORJ1989F11/games/lodgepole`) and kept level with it up to 6.0, the full year. The original is never changed. This version has its own folder and its own save names (`lodgepole-beta.v1`, `lodgepole-beta.set`).
+
+## What is new
+- Water: waves that follow the wind on the lakes, creeks in three sizes of ripple, foam only where water is fast (`world.js`)
+- Ground: stones and soil with relief on High and Ultra (`world.js`)
+- Forest floor: ferns, moss, leaves, needles, clover, sedge, dropped branches, dry stalks in snow (`under.js`)
+- Trees: roots, dead lower limbs, fuller crowns, lichen and moss on bark (`flora.js`)
+- Surfaces: worn edges, rain streaks, dust, mud, moss, rust, weave; boards with real edges (`detail.js`)
+- Shadows that are sharp at the foot and softer farther off (`engine.js`)
+- Things people left behind in all 44 places. Nothing there blocks the way or can be picked up (`dress.js`)
+- Coats on the animals, light through the skin of the hill people (`animals.js`, `folk.js`)
+- `quality.js` says what each level turns on
+
+## Fixed here, still in the original
+- `main.js`: when a browser will not capture the mouse, `G.edge` was used both for the pointer's place and for how sharp a tool is. That stopped the game. The pointer's place is now `G.rimXY`.
+
+## Checked
+On a computer with no graphics card, by script, at the Low level: a new full-year game, walking, twelve menus, save and continue, all 44 places, 24 kinds of season and weather. No errors and no missing files, and the original's save was left alone. High was looked at in pictures.
+
+## Not done
+Graphics chooser, new menus, the long settings lists, controller remapping, new touch layout, soundtrack. The game was not played from start to credits, and frame rate was not measured.

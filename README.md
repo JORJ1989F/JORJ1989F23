@@ -1,6 +1,6 @@
 # JORJ1989F23: Green Hill Beta
 
-**Green Hill Beta**. Live off grid in a ten-by-ten log cabin with a dog named Tick, through four seasons and two valleys. The same game as Green Hill, with a rebuilt look: new water, ground, forest floor, trees, weathered wood and soft shadows. Still being worked on.
+**Green Hill Beta**. Live off grid in a ten-by-ten log cabin with a dog named Tick, through four seasons and two valleys. The same game as Green Hill, with a rebuilt look: new water, ground, forest floor, trees, weathered wood and soft shadows.
 
 Part of [J@ck's Projects](https://jorj1989f.github.io/JORJ1989F10/).
 

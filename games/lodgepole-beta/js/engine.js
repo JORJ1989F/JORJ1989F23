@@ -17,8 +17,8 @@ const SOFT = `#if defined( SHADOWMAP_TYPE_PCF_SOFT )
 #ifdef GHC
 +floor(fract(uTime*7.31)*8.)*5.588
 #endif
-,vec2(.06711056,.00583715))))*6.2832,zb=0.,nb=0.;for(int i=0;i<7;i++){float q=sqrt((float(i)+.5)/7.),a=rn+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*11.*tx;float d=unpackRGBAToDepth(texture2D(shadowMap,sc.xy+o)),z=sc.z+min(dot(o,dz),0.);if(d<z-.00006){zb+=d;nb+=1.;}}
- if(nb<.5)shadow=1.;else{float rad=clamp((sc.z-zb/nb)*shadowRadius,1.05,12.);shadow=0.;for(int i=0;i<12;i++){float q=sqrt((float(i)+.5)/12.),a=rn+2.1+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*rad*tx;shadow+=texture2DCompare(shadowMap,sc.xy+o,sc.z+min(dot(o,dz),0.));}shadow/=12.;}}
+,vec2(.06711056,.00583715))))*6.2832,zb=0.,nb=0.;for(int i=0;i<7;i++){float q=sqrt((float(i)+.5)/7.),a=rn+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*11.*tx;float d=unpackRGBAToDepth(texture2D(shadowMap,sc.xy+o)),z=sc.z+min(dot(o,dz),0.)-q*11.*tx.x*.11;if(d<z-.00006){zb+=d;nb+=1.;}}
+ if(nb<.5)shadow=1.;else{float rad=clamp((sc.z-zb/nb)*shadowRadius,1.05,12.);shadow=0.;for(int i=0;i<12;i++){float q=sqrt((float(i)+.5)/12.),a=rn+2.1+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*rad*tx;shadow+=texture2DCompare(shadowMap,sc.xy+o,sc.z+min(dot(o,dz),0.)-q*rad*tx.x*.11);}shadow/=12.;}}
 #elif defined( SHADOWMAP_TYPE_PCF )`;
 const RIM = 1.1;
 export const TIERS = { // internal quality levels

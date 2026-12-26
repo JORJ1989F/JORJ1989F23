@@ -14,14 +14,14 @@ export class Climate {
     this.sky = sky; this.post = post; this.scene = scene; this.t = 0; this.season = .55; this.hour = 9; this.seasonDays = 4; this.wx = 'fair'; this.next = 5; this.c = [...WX.fair]; this.extra = 0; this.wetness = 0; this.temp = 12; this.moonAge = .42; this.lightning = 0; this.freeWx = null; this.vol = [0, 0, 0, 0]; this.aurora = 0; this.rainAgo = 9;
     const L = this.light = new THREE.DirectionalLight(0xffffff, 1); L.castShadow = true; L.shadow.mapSize.set(4096, 4096); const S = 58; Object.assign(L.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 420 }); L.shadow.bias = -.00005; L.shadow.normalBias = .035; L.shadow.radius = 1.6; this.S = S; L.layers.enable(1); L.target.layers.enable(1); scene.add(L, L.target); this.sun = new THREE.Vector3(); this.moon = new THREE.Vector3(); this.day = 0; this.skyKey = 0;
   }
-  get y() { return ((this.season % 4) + 4) % 4; } get sName() { return SEASONS[Math.floor(this.y)]; }
+  get moonD() { return this.seasonDays > 20 ? 29.5 : 12; } get y() { return ((this.season % 4) + 4) % 4; } get sName() { return SEASONS[Math.floor(this.y)]; }
   dir(h, dec, v) { const H = (h - 12) * 15 * Math.PI / 180; const up = Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H), e = -Math.cos(dec) * Math.sin(H), n = Math.cos(LAT) * Math.sin(dec) - Math.sin(LAT) * Math.cos(dec) * Math.cos(H); return v.set(e, up, -n).normalize(); }
   pick() { const P = PROB[Math.floor(this.y)]; let s = 0; for (const k in P) s += P[k]; let r = Math.random() * s; for (const k in P) { r -= P[k]; if (r <= 0) { this.wx = k; break; } } this.next = 2.5 + Math.random() * 6; }
   get snowing() { return this.temp < 1.2 ? this.c[1] : 0; } get raining() { return this.temp >= 1.2 ? this.c[1] : 0; }
   step(hours, dtReal, cam) { // advance simulation time
-    this.hour += hours; this.season += hours / 24 / this.seasonDays; this.moonAge = (this.moonAge + hours / 24 / 12) % 1; while (this.hour >= 24) { this.hour -= 24; this.day++; }
+    this.hour += hours; this.season += hours / 24 / this.seasonDays; this.moonAge = (this.moonAge + hours / 24 / this.moonD) % 1; while (this.hour >= 24) { this.hour -= 24; this.day++; }
     this.next -= hours; if (this.next <= 0 && !this.freeWx) this.pick(); const w = WX[this.freeWx || this.wx], k = 1 - Math.exp(-Math.max(hours * 1.6, 0) - dtReal * (this.freeWx ? .6 : .01)); for (let i = 0; i < 4; i++) this.c[i] = lerp(this.c[i], w[i], k);
-    const y = this.y, mean = 4.5 + 16 * Math.sin((y - .25) / 4 * Math.PI * 2), diu = Math.sin((this.hour - 9) / 24 * Math.PI * 2) * lerp(6.5, 2.2, clamp(this.c[0])); this.temp = mean + diu + noise(this.day * .7 + this.hour / 24 * .7, 4) * 3.5 - this.c[1] * 2;
+    const y = this.y, mean = 4.5 + 16 * Math.sin((y - .25) / 4 * Math.PI * 2), diu = Math.sin((this.hour - 9) / 24 * Math.PI * 2) * lerp(6.5, 2.2, clamp(this.c[0])); this.temp = mean + diu + noise(this.day * .7 + this.hour / 24 * .7, 4) * 3.5 - this.c[1] * 2 + (this.off || 0);
     if (this.snowing > .1) this.extra = Math.min(.6, this.extra + hours * .10 * this.snowing); else this.extra = Math.max(0, this.extra - hours * (this.temp > 0 ? .02 + this.temp * .012 : .001)); this.wetness = clamp(this.wetness + (this.raining > .05 ? hours * 3 * this.raining + dtReal * .02 * this.raining : -hours * (.35 + Math.max(this.temp, 0) * .03)));
     this.snow = clamp(key(SNOW, y) + this.extra); this.ice = key(ICE, y); this.apply(cam, dtReal);
   }

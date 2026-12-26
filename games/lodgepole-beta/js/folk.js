@@ -20,8 +20,8 @@ if(g_>.82){gR_=.06;gEy=1.;k*=.9;}
 else if(g_>.35){k*=vec3(.95,.84,.58)*(.55+.6*b);gR_=.32;}
 else if(g_<-.78){float w=sin(vR.x*1500.)*sin(vR.y*1500.),f=1.-smoothstep(.0004,.0016,fwidth(vR.y));k=uCl*(.35+1.15*b*a*1.9)*(1.+.28*w*f);k=mix(k,vec3(.045,.032,.022),smoothstep(.52,.74,a)*.8);gR_=.97;gH=(c-.5)*.006+w*.0002*f;}
 else if(g_<-.28){float s=texture2D(uNoise,vec2(atan(vR.z,vR.x)*3.2,vR.y*.7)).r;k*=.35+1.35*s;gR_=.72;gH=s*.004;}
-else{k*=uTone;float v=1.-abs(a-.5)*10.;k*=.72+.56*b;k=mix(k,k*vec3(1.18,.78,.72),smoothstep(.45,.70,b)*.5);k=mix(k,k*vec3(.66,.80,.90),clamp(v,0.,1.)*.45);float d=smoothstep(.44,.80,a*.55+c*.35+.24*(1.-smoothstep(.0,.62,vR.y)));k=mix(k,vec3(.050,.034,.021),d*.82);gR_=mix(.50,.88,d);gH=(c-.5)*.0032+(b-.5)*.0045;}
-diffuseColor.rgb=k;}`, fnormal: 'normal=bumpN(normal,gH);roughnessFactor=gR_;', flight: `if(gEy>.5){float f=pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);reflectedLight.directDiffuse+=vec3(1.,.86,.52)*uShine*f;}` });
+else{k*=uTone;float v=1.-abs(a-.5)*10.;k*=.72+.56*b;k=mix(k,k*vec3(1.18,.78,.72),smoothstep(.45,.70,b)*.5);k=mix(k,k*vec3(.66,.80,.90),clamp(v,0.,1.)*.45);float d=smoothstep(.44,.80,a*.55+c*.35+.24*(1.-smoothstep(.0,.62,vR.y)));k=mix(k,vec3(.050,.034,.021),d*.82);gR_=mix(.50,.88,d);{float p=n3(vR,41.),w=texture2D(uNoise,vec2(vR.x*2.+vR.z*2.,vR.y*13.)).g;gH=(c-.5)*.0036+(b-.5)*.0050+(p-.5)*.0011-smoothstep(.40,.30,w)*.0020;k*=.90+.20*p;k*=1.-.22*smoothstep(.42,.28,w);}}
+diffuseColor.rgb=k;}`, fnormal: 'normal=bumpN(normal,gH);roughnessFactor=gR_;', flight: `if(vG>-.28&&vG<.35){vec3 V_=normalize(vViewPosition);float f_=pow(1.-clamp(dot(normal,V_),0.,1.),2.5);reflectedLight.directDiffuse+=uSunCol*cloudF*diffuseColor.rgb*vec3(.20,.055,.030)*(.25+f_);reflectedLight.directSpecular*=.55+.9*n3(vR,22.);}if(gEy>.5){float f=pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);reflectedLight.directDiffuse+=vec3(1.,.86,.52)*uShine*f;}` });
   m.userData.u = u; return m;
 }
 const arc = (q, a, b) => q.setFromUnitVectors(a, b);

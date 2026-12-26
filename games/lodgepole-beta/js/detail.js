@@ -33,7 +33,7 @@ export const wearVert = '\nvOP=transformed;vON=objectNormal;\n#ifdef USE_INSTANC
 // runs after the normal map and before snow and wet, so both of those still lie on top of it
 export const wearFrag = kind => {
   const hi = Q.wear > 1, wood = kind === 'wood', cloth = kind === 'cloth', metal = kind === 'metal', stone = kind === 'stone';
-  return `{vec3 oN=normalize(vON),w=pow(abs(oN),vec3(4.));w/=w.x+w.y+w.z;gAh=w.x>w.y&&w.x>w.z?vec3(1.,0.,0.):w.y>w.z?vec3(0.,1.,0.):vec3(0.,0.,1.);float seam=smoothstep(.0,.35,max(w.x,max(w.y,w.z))-.5);{float r=ign(gl_FragCoord.xy+floor(fract(uTime*7.31)*8.)*5.588);gAx=r<w.x?vec3(1.,0.,0.):r<w.x+w.y?vec3(0.,1.,0.):vec3(0.,0.,1.);}gLd=log2(max(length(fwidth(vOP))*512.,1e-6));vec3 wNr=inverseTransformDirection(normal,viewMatrix);float wD=distance(vWP,cameraPosition),near=1.-smoothstep(3.,16.,wD),out_=(1.-insideF)*step(-60.,vWP.y);
+  return `{vec3 oN=normalize(vON),w=pow(abs(oN),vec3(14.));w/=w.x+w.y+w.z;gAh=w.x>w.y&&w.x>w.z?vec3(1.,0.,0.):w.y>w.z?vec3(0.,1.,0.):vec3(0.,0.,1.);float seam=smoothstep(.0,.35,max(w.x,max(w.y,w.z))-.5);{float r=ign(gl_FragCoord.xy+floor(fract(uTime*7.31)*8.)*5.588);gAx=r<w.x?vec3(1.,0.,0.):r<w.x+w.y?vec3(0.,1.,0.):vec3(0.,0.,1.);}gLd=log2(max(length(fwidth(vOP))*512.,1e-6));vec3 wNr=inverseTransformDirection(normal,viewMatrix);float wD=distance(vWP,cameraPosition),near=1.-smoothstep(3.,16.,wD),out_=(1.-insideF)*step(-60.,vWP.y);
  vec4 nA=tri4(vOP*.31,-1.7);${hi ? 'vec4 nB=tri4(vOP*1.9+.37,.9);float hN=0.;' : 'vec4 nB=nA.gbra;'}
  float low=vWP.y-hgW(vWP.xz),up=max(wNr.y,0.),vert=1.-smoothstep(.25,.7,abs(wNr.y));vec3 c=diffuseColor.rgb;float lum=dot(c,vec3(.33));
  c*=.93+.14*nA.r+${wood ? '.16' : '.10'}*(nB.g-.5);

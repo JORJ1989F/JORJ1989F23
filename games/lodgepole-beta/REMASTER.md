@@ -16,10 +16,10 @@ Started from Green Hill 5.1 (`JORJ1989F11/games/lodgepole`) and kept level with 
 - `quality.js` says what each level turns on
 
 ## Fixed here, still in the original
-- `main.js`: when a browser will not capture the mouse, `G.edge` was used both for the pointer's place and for how sharp a tool is. That stopped the game. The pointer's place is now `G.rimXY`.
+- `main.js`: when a browser will not capture the mouse, `G.edge` was used both for the pointer's place and for how sharp a tool is. That stopped the game (the same crash was seen when testing the original 6.0). The pointer's place is now `G.rimXY`.
 
 ## Checked
-On a computer with no graphics card, by script, at the Low level: a new full-year game, walking, twelve menus, save and continue, all 44 places, 24 kinds of season and weather. No errors and no missing files, and the original's save was left alone. High was looked at in pictures.
+On a computer with no graphics card, by script, at the Low level: a new full-year game, walking, twelve menus, save and continue, all 44 places, 24 kinds of season and weather, and the cave (in with a light, walk, out again). No errors and no missing files, and the original's save was left alone. High was looked at in pictures.
 
 ## Not done
 Graphics chooser, new menus, the long settings lists, controller remapping, new touch layout, soundtrack. The game was not played from start to credits, and frame rate was not measured.

@@ -168,7 +168,7 @@ void main(){vec3 d=normalize(vD);vec3 c=textureLod(uSky,skyUV(d),0.).rgb;float u
     this.eu = { ...this.su, uDisc: { value: 0 }, uStar: { value: 0 }, uMoonDir: { value: new THREE.Vector3(0, -1, 0) } }; this.envScene = new THREE.Scene(); const ed = mk(this.eu); ed.frustumCulled = false; this.envScene.add(ed);
     this.pm = new THREE.PMREMGenerator(r); this.env = null; this.envT = 99; this.first = 1;
   }
-  setSize(N) { if (this.N === N) return; this.N = N; this.c?.forEach(t => t.dispose()); this.c = [0, 1, 2, 3].map(() => RT(N, N)); this.tile = 0; this.TILES = N > 1800 ? 88 : N > 1100 ? 48 : 32; this.mix = 1; this.blurM.uniforms.uN.value = N; if (this.cloudMat) this.cloudMat.uniforms.uSt.value = N > 1100 ? 72 : 44; }
+  setSize(N) { if (this.N === N) return; this.N = N; this.c?.forEach(t => t.dispose()); this.c = [0, 1, 2, 3].map(() => RT(N, N)); this.tile = 0; this.TILES = N > 1800 ? 88 : N > 1100 ? 48 : 32; this.mix = 1; this.blurM.uniforms.uN.value = N; if (this.cloudMat) this.cloudMat.uniforms.uSt.value = N > 1100 ? 60 : 38; }
   renderLut() { blit(this.r, this.lutMat, this.lut); }
   cloudStep(k = 1) { // progressive cloud map
     const r = this.r, N = this.N, T = this.TILES;

@@ -17,8 +17,8 @@ const SOFT = `#if defined( SHADOWMAP_TYPE_PCF_SOFT )
 #ifdef GHC
 +floor(fract(uTime*7.31)*8.)*5.588
 #endif
-,vec2(.06711056,.00583715))))*6.2832,zb=0.,nb=0.;for(int i=0;i<7;i++){float q=sqrt((float(i)+.5)/7.),a=rn+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*11.*tx;float d=unpackRGBAToDepth(texture2D(shadowMap,sc.xy+o)),z=sc.z+min(dot(o,dz),0.)-q*11.*tx.x*.11;if(d<z-.00006){zb+=d;nb+=1.;}}
- if(nb<.5)shadow=1.;else{float rad=clamp((sc.z-zb/nb)*shadowRadius,1.05,12.);shadow=0.;for(int i=0;i<12;i++){float q=sqrt((float(i)+.5)/12.),a=rn+2.1+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*rad*tx;shadow+=texture2DCompare(shadowMap,sc.xy+o,sc.z+min(dot(o,dz),0.)-q*rad*tx.x*.11);}shadow/=12.;}}
+,vec2(.06711056,.00583715))))*6.2832,zb=0.,nb=0.;for(int i=0;i<7;i++){float q=sqrt((float(i)+.5)/7.),a=rn+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*11.*tx;float d=unpackRGBAToDepth(textureLod(shadowMap,sc.xy+o,0.)),z=sc.z+min(dot(o,dz),0.)-q*11.*tx.x*.11;if(d<z-.00006){zb+=d;nb+=1.;}}
+ if(nb<.5)shadow=1.;else{float rad=clamp((sc.z-zb/nb)*shadowRadius,1.05,12.);shadow=0.;for(int i=0;i<12;i++){float q=sqrt((float(i)+.5)/12.),a=rn+2.1+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*q*rad*tx;shadow+=step(sc.z+min(dot(o,dz),0.)-q*rad*tx.x*.11,unpackRGBAToDepth(textureLod(shadowMap,sc.xy+o,0.)));}shadow/=12.;}}
 #elif defined( SHADOWMAP_TYPE_PCF )`;
 const RIM = 1.1;
 export const TIERS = { // internal quality levels
@@ -28,7 +28,8 @@ export const TIERS = { // internal quality levels
   ultra: { name: 'Ultra', shadow: 4096, msaa: 4, taa: true, ao: true, rays: true, grass: 1.0, lod: 1.35, refl: .75, shells: 30, gi: 1, sh: 66, vol: 40, vd: 2, sky: 2560 },
 };
 const tick = () => new Promise(r => setTimeout(r));
-export async function createEngine(canvas, onP) {
+export async function createEngine(canvas, tier, onP) {
+  choose(tier); // which shaders and shapes to make
   if (Q.soft && !THREE.ShaderChunk.shadowmap_pars_fragment.includes('GHC')) { const s = THREE.ShaderChunk.shadowmap_pars_fragment, a = '#if defined( SHADOWMAP_TYPE_PCF )'; if (s.includes(a)) THREE.ShaderChunk.shadowmap_pars_fragment = s.replace(a, SOFT); }
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = true; r.setPixelRatio(1);
   const an = Math.min(8, r.capabilities.getMaxAnisotropy()); const { T, M } = await loadAll(an, p => onP(p * .55, 'Unpacking gear')); U.uNoise.value = T.noise; MT.n = T.mtnH.n; MT.h = T.mtnH.h;

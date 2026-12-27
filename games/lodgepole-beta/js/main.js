@@ -11,9 +11,9 @@ import { INTRO, CHAPTERS } from './story.js';
 import { height, CAB, creek } from './world.js'; window.CK = creek;
 import { clamp, ss, V } from './util.js';
 import { Pad } from './pad.js';
-const $ = s => document.querySelector(s), canvas = $('#c'); const DEF = { res: '4k', tier: 'auto', dyn: true, fov: 72, sens: 1, vol: .8, dayMin: 24, fps: false, folk: true }; let set = { ...DEF }; try { Object.assign(set, JSON.parse(localStorage.getItem('lodgepole-beta.set')) || {}); } catch (e) { }
+const $ = s => document.querySelector(s), canvas = $('#c'); const DEF = { res: '1080', tier: 'auto', dyn: true, fov: 72, sens: 1, vol: .8, dayMin: 24, fps: false, folk: true }; let set = { ...DEF }; try { Object.assign(set, JSON.parse(localStorage.getItem('lodgepole-beta.set')) || {}); } catch (e) { }
 const touch = matchMedia('(pointer:coarse)').matches; const fail = (h, p) => { $('#load').innerHTML = `<h1>Green Hill</h1><p>${h}</p><p>${p}</p>${LIB ? '<div><button class="big">Back to the library</button></div>' : ''}`; $('#load button')?.addEventListener('click', () => say({ type: 'library:exit' })); };
-const ui = new UI(); ui.set = set; let E, G, snd = new Sound(), locked = false, soft = false, playing = false, lastT = 0, avg = 16, tierIx = 0; const AUTO = ['high', 'medium', 'low'].slice(START.auto);
+const ui = new UI(); ui.set = set; let E, G, snd = new Sound(), locked = false, soft = false, playing = false, lastT = 0, avg = 16, tierIx = 9; const AUTO = ['high', 'medium', 'low'].slice(START.auto);
 const LIB = parent !== self && new URLSearchParams(location.search).has('library'), say = m => { if (LIB) parent.postMessage(m, location.origin); }; ui.lib = LIB; // running inside the J@ck's Projects library
 const test = document.createElement('canvas').getContext('webgl2'); if (!test) fail('This browser cannot start 3D graphics (WebGL 2).', 'Try a current version of Chrome, Edge, Firefox or Safari, with graphics acceleration turned on.');
 else createEngine(canvas, START.tier, (p, t) => { $('#load i b').style.transform = `scaleX(${p})`; $('#load small').textContent = t; }).then(boot).catch(e => { console.error(e); fail('Something went wrong while loading.', 'Reload the page to try again.'); window.err?.push(e.stack); });

@@ -14,7 +14,7 @@ function pick() {
   let set = {}; try { set = JSON.parse(store.get('lodgepole-beta.set')) || {}; } catch (e) { } let was = {}; try { was = JSON.parse(store.get(K)) || {}; } catch (e) { }
   const tt = /[?&]test=(\w+)/.exec(location.search)?.[1]; if (T.includes(tt) || tt === 'ultra') return { tier: tt, auto: Math.max(0, T.indexOf(tt)), down: 0, name: 'test', low: false };
   const touch = matchMedia('(pointer:coarse)').matches; let name = ''; try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); name = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { }
-  let auto = touch ? 2 : /nvidia|geforce|quadro|rtx|gtx|radeon (rx|pro)|apple m\d|arc\(tm\)|arc a/i.test(name) ? 0 : 1, down = was.down || 0; if (was.open) down = Math.min(2, down + 1);
+  let auto = 1 ? 2 : /nvidia|geforce|quadro|rtx|gtx|radeon (rx|pro)|apple m\d|arc\(tm\)|arc a/i.test(name) ? 0 : 1, down = was.down || 0; if (was.open) down = Math.min(2, down + 1);
   if (set.tier && set.tier !== 'auto') { const i = T.indexOf(set.tier); auto = was.open ? Math.min(2, Math.max(0, i) + down) : i; if (auto < 0) return { tier: set.tier, auto: 0, down, name, low: false }; return { tier: T[auto], auto, down, name, low: was.open && auto > i }; }
   auto = Math.min(2, Math.max(auto, down)); return { tier: T[auto], auto, down, name, low: !!was.open };
 }

@@ -9,13 +9,13 @@ import { frond } from './works.js';
 import { DREAMS, Flash } from './flash.js';
 const R = Math.random, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const HUNT = [['look', 'Find out where Tick went'], ['trail', 'Follow what they left behind'], ['den', 'Get him back']];
-const SIGNS = [
+export const SIGNS = [
   { l: 'Look at the scattered stones', t: 1.2, h: 'Under the big pine', b: 'There has always been a little heap of stones here. You do not remember stacking it. Tick likes to lie down next to it.\n\nSomething has been digging. The stones are thrown all over, and there is a hole, not deep, about so long.\n\nYou push the dirt back in with your foot. You do not think about it. You have a dog to find.\n\nThere are tracks in the loose dirt. Small bare feet. Long bare feet. You look for his, and there are none. They must have carried him.' },
   { l: 'Take the wool off the thorn', t: .8, h: 'A piece of olive wool', b: 'It is off your old army blanket. You did not know that was gone too.' },
   { l: 'Look at what is on the rock', t: .8, h: 'On a flat rock', b: 'One of your own spoons, polished, and three buttons in a row beside it. Set down where you would see them.\n\nThey have left you something for him. That is not the same as being sorry.', give: { spoon: 1, button: 3 } },
   { l: 'Look at the marks on the tree', t: .8, h: 'Handprints', b: 'Ash and fat, pressed on the bark. Three small ones down low, and one long one up above them.\n\nYou put your own hand up against the long one to see how big it is.\n\nYou take your hand away.' },
   { l: 'Pick up the comb', t: .8, h: 'A comb made out of a rib', b: 'There is white hair in it, and black hair, wound around the teeth. Somebody has been brushing him.\n\nYou can hear humming.' }];
-const STORY = {
+export const STORY = {
   gone: ['The third night', 'You wake up and your feet are cold.\n\nIt takes you a minute. The door is open, and the stove light goes out across the boards and stops at the sill. There is a warm place in the blankets the size of a dog, and it is going.\n\nOut past the woodpile somebody whistles. Two notes, up and then down. It is perfect. It is exactly yours.\n\nThen a small laugh, and a long way off, another one.'],
   goneOff: ['The third night', 'You wake up and your feet are cold.\n\nIt takes you a minute. The door is open, and the stove light goes out across the boards and stops at the sill. There is a warm place in the blankets the size of a dog, and it is going.\n\nYou stand on the porch and whistle until your mouth is dry.'],
   goneOut: ['The third night', 'You wake up and your side is cold.\n\nThere is a flat place in the grass the size of a dog, and it is going.\n\nOff in the trees somebody whistles. Two notes, up and then down. It is perfect. It is exactly yours.'],

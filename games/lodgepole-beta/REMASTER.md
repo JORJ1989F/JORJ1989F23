@@ -23,6 +23,9 @@ Started from Green Hill 5.1 (`JORJ1989F11/games/lodgepole`) and kept level with 
 - Faded, rusted paint and dirty glass on cars and the bus (`detail.js`)
 - Natural grass, needles, earth and low sun; clouds with clean edges (`climate.js`, `gfx.js`)
 
+## The demo
+- `demo.js`: "Watch the demo" on the title screen, or add `?demo` to the address. About fifteen minutes, twelve parts, spoken by the browser's own voice with captions. The game plays itself; nothing is recorded, and it cannot touch a saved game
+
 ## Starting up
 - `warm.js`: each graphics program is built once instead of twice, what the title screen needs comes first, and the bar counts them
 - A start that does not finish makes the next one begin a detail level lower. Picking a level in Settings clears that

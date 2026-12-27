@@ -15,7 +15,21 @@ Started from Green Hill 5.1 (`JORJ1989F11/games/lodgepole`) and kept level with 
 - Coats on the animals, light through the skin of the hill people (`animals.js`, `folk.js`)
 - `quality.js` says what each level turns on
 
+## Second pass: realism
+- Rock breaks along flat faces, with cracks, lichen and a wet foot by the water (`flora.js`)
+- Falling water in threads, glass at the lip, white lower down (`cascade.js`)
+- Light that comes off the ground and onto walls and animals, on High and Ultra (`light.js`)
+- Creeks and lakes clearer and calmer, green water where it was too blue (`world.js`)
+- Faded, rusted paint and dirty glass on cars and the bus (`detail.js`)
+- Natural grass, needles, earth and low sun; clouds with clean edges (`climate.js`, `gfx.js`)
+
+## Starting up
+- `warm.js`: each graphics program is built once instead of twice, what the title screen needs comes first, and the bar counts them
+- A start that does not finish makes the next one begin a detail level lower. Picking a level in Settings clears that
+- The level picked now also decides which shaders are made, so Low and Medium are lighter than before
+
 ## Fixed here, still in the original
+- `main.js`: the sky was made after the programs that depend on it, so every program was built twice and the page froze while it happened.
 - `main.js`: when a browser will not capture the mouse, `G.edge` was used both for the pointer's place and for how sharp a tool is. That stopped the game (the same crash was seen when testing the original 6.0). The pointer's place is now `G.rimXY`.
 
 ## Checked

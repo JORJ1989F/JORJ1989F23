@@ -40,3 +40,14 @@ On a computer with no graphics card, by script, at the Low level: a new full-yea
 
 ## Not done
 Graphics chooser, new menus, the long settings lists, controller remapping, new touch layout, soundtrack. The game was not played from start to credits, and frame rate was not measured.
+
+
+## Added on the evening of December 26, 2026
+
+- **The demo** plays straight through with nothing to press, keeps real time on a slow computer and never waits for a voice (`js/demo.js`).
+- **See the story** (`js/tell.js`): the whole story from the washout to the green hill, about 50 minutes, with every memory, every tape, the radio, the Hollow, the mare on the ice and all the endings. `?story=4k` opens it at Ultra detail and 3840 by 2160 without changing saved settings.
+- **Animals** (`js/wildlife.js`): moose, caribou, red squirrel, chipmunk, deer mouse, packrat, hedgehog, possum, porcupine, otter, marten, marmot, and a sick raccoon, hare and dog whose bites turn to fever if they are not dressed inside a day. Snares and deadfalls take the small ones, and bait helps.
+- **Snakes, lizards, fish, hornets**: ten more snakes (two of them venomous), five lizards, ten more fish, bald-faced hornets.
+- **Weather with a plan** (`js/plan.js`): a pressure wave decides the weather for the whole year from one number per game. The barometer reads the wave, the thermometer reads the air, and the **almanac** (`js/almanac.js`) reads the plan: checked over 200 days, all 4,800 hours matched.
+- **Big snows** (`js/snowin.js`): up to three a winter. Snow loads the roof in four parts, drifts against the door, and can bring the roof in. Shovel it off.
+- **The thing that follows you at night** (`js/stalker.js`): heard, never seen, only its shadow. It never touches you. It can be switched off in Settings.

@@ -2,26 +2,26 @@
 import * as THREE from 'three';
 import { U, sunTransmit } from './gfx.js';
 import { clamp, lerp, ss, noise } from './util.js';
+import { Plan } from './plan.js';
 const LAT = 44 * Math.PI / 180, key = (K, y) => { let i = 0; while (i < K.length - 2 && y >= K[i + 1][0]) i++; const a = K[i], b = K[i + 1], t = clamp((y - a[0]) / (b[0] - a[0])); return a[1].length ? a[1].map((v, k) => lerp(v, b[1][k], t)) : lerp(a[1], b[1], t); };
 const GA = [[0, [.085, .080, .030]], [.3, [.052, .074, .023]], [.6, [.042, .065, .020]], [1.4, [.055, .071, .024]], [2, [.080, .076, .032]], [2.5, [.102, .084, .043]], [3, [.12, .092, .042]], [4, [.12, .092, .042]]], GB = [[0, [.20, .19, .075]], [.3, [.150, .198, .062]], [.6, [.142, .203, .058]], [1.4, [.200, .222, .078]], [2, [.285, .250, .110]], [2.5, [.335, .272, .145]], [3, [.36, .30, .17]], [4, [.36, .29, .14]]];
 const DRY = [[0, .75], [.25, .30], [.55, .04], [1.2, .12], [1.8, .42], [2.3, .72], [2.8, .95], [4, .95]], LEAF = [[0, [.36, .50, .12]], [.4, [.215, .335, .070]], [1, [.150, .255, .052]], [1.8, [.185, .265, .052]], [2.15, [.62, .52, .06]], [2.4, [.95, .60, .055]], [2.7, [.80, .40, .05]], [4, [.5, .3, .05]]], LAMT = [[0, .06], [.18, .25], [.42, 1], [2.35, 1], [2.62, .55], [2.85, .08], [3, 0], [3.9, 0], [4, .06]], GRN = [[0, [.90, .95, .85]], [.4, [1.10, 1.14, .92]], [1.2, [1, 1, 1]], [2.5, [.92, .92, .90]], [3.2, [.80, .86, .90]], [4, [.90, .95, .85]]];
 const SNOW = [[0, .50], [.12, .30], [.28, 0], [2.7, 0], [2.95, .30], [3.12, .78], [3.4, 1], [3.8, .92], [4, .50]], ICE = [[0, .30], [.12, 0], [2.95, 0], [3.25, .85], [3.4, 1], [3.8, 1], [4, .30]], LINE = [[0, 90], [.5, 330], [1.3, 640], [2.3, 460], [2.8, 180], [3, 30], [3.5, -60], [4, 90]];
 export const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
-const WX = { clear: [.16, 0, 0, .25], fair: [.42, 0, 0, .4], cloudy: [.86, 0, .10, .5], fog: [.55, 0, 1, .08], rain: [1, .55, .28, .55], storm: [1.05, 1, .35, 1] };
+const WX = { clear: [.16, 0, 0, .25], fair: [.42, 0, 0, .4], cloudy: [.86, 0, .10, .5], fog: [.55, 0, 1, .08], rain: [1, .55, .28, .55], storm: [1.05, 1, .35, 1], blizzard: [1.08, 1, .62, 1.25] };
 const PROB = [{ clear: 3, fair: 4, cloudy: 2, fog: 1, rain: 3, storm: .6 }, { clear: 5, fair: 5, cloudy: 1, fog: .3, rain: 1, storm: 1 }, { clear: 3, fair: 3, cloudy: 3, fog: 2, rain: 2.4, storm: .6 }, { clear: 3, fair: 3, cloudy: 3, fog: .7, rain: 3.4, storm: 1 }];
 export class Climate {
   constructor(scene, sky, post) {
-    this.sky = sky; this.post = post; this.scene = scene; this.t = 0; this.season = .55; this.hour = 9; this.seasonDays = 4; this.wx = 'fair'; this.next = 5; this.c = [...WX.fair]; this.extra = 0; this.wetness = 0; this.temp = 12; this.moonAge = .42; this.lightning = 0; this.freeWx = null; this.vol = [0, 0, 0, 0]; this.aurora = 0; this.rainAgo = 9;
+    this.plan = new Plan(this); this.sky = sky; this.post = post; this.scene = scene; this.t = 0; this.season = .55; this.hour = 9; this.seasonDays = 4; this.wx = 'fair'; this.next = 5; this.c = [...WX.fair]; this.extra = 0; this.wetness = 0; this.temp = 12; this.moonAge = .42; this.lightning = 0; this.freeWx = null; this.vol = [0, 0, 0, 0]; this.aurora = 0; this.rainAgo = 9;
     const L = this.light = new THREE.DirectionalLight(0xffffff, 1); L.castShadow = true; L.shadow.mapSize.set(4096, 4096); const S = 58; Object.assign(L.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 420 }); L.shadow.bias = -.00005; L.shadow.normalBias = .035; L.shadow.radius = 1.6; this.S = S; L.layers.enable(1); L.target.layers.enable(1); scene.add(L, L.target); this.sun = new THREE.Vector3(); this.moon = new THREE.Vector3(); this.day = 0; this.skyKey = 0;
   }
   get moonD() { return this.seasonDays > 20 ? 29.5 : 12; } get y() { return ((this.season % 4) + 4) % 4; } get sName() { return SEASONS[Math.floor(this.y)]; }
   dir(h, dec, v) { const H = (h - 12) * 15 * Math.PI / 180; const up = Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H), e = -Math.cos(dec) * Math.sin(H), n = Math.cos(LAT) * Math.sin(dec) - Math.sin(LAT) * Math.cos(dec) * Math.cos(H); return v.set(e, up, -n).normalize(); }
-  pick() { const P = PROB[Math.floor(this.y)]; let s = 0; for (const k in P) s += P[k]; let r = Math.random() * s; for (const k in P) { r -= P[k]; if (r <= 0) { this.wx = k; break; } } this.next = 2.5 + Math.random() * 6; }
   get snowing() { return this.temp < 1.2 ? this.c[1] : 0; } get raining() { return this.temp >= 1.2 ? this.c[1] : 0; }
   step(hours, dtReal, cam) { // advance simulation time
     this.hour += hours; this.season += hours / 24 / this.seasonDays; this.moonAge = (this.moonAge + hours / 24 / this.moonD) % 1; while (this.hour >= 24) { this.hour -= 24; this.day++; }
-    this.next -= hours; if (this.next <= 0 && !this.freeWx) this.pick(); const w = WX[this.freeWx || this.wx], k = 1 - Math.exp(-Math.max(hours * 1.6, 0) - dtReal * (this.freeWx ? .6 : .01)); for (let i = 0; i < 4; i++) this.c[i] = lerp(this.c[i], w[i], k);
-    const y = this.y, mean = 4.5 + 16 * Math.sin((y - .25) / 4 * Math.PI * 2), diu = Math.sin((this.hour - 9) / 24 * Math.PI * 2) * lerp(6.5, 2.2, clamp(this.c[0])); this.temp = mean + diu + noise(this.day * .7 + this.hour / 24 * .7, 4) * 3.5 - this.c[1] * 2 + (this.off || 0);
+    if (!this.freeWx) this.wx = this.plan.wx(this.plan.now, this.season); const w = WX[this.freeWx || this.wx], k = 1 - Math.exp(-Math.max(hours * 1.6, 0) - dtReal * (this.freeWx ? .6 : .01)); for (let i = 0; i < 4; i++) this.c[i] = lerp(this.c[i], w[i], k);
+    const y = this.y; this.temp = this.plan.temp(this.plan.now, this.season, this.c[0], this.c[1], !!this.freeWx) + (this.off || 0);
     if (this.snowing > .1) this.extra = Math.min(.6, this.extra + hours * .10 * this.snowing); else this.extra = Math.max(0, this.extra - hours * (this.temp > 0 ? .02 + this.temp * .012 : .001)); this.wetness = clamp(this.wetness + (this.raining > .05 ? hours * 3 * this.raining + dtReal * .02 * this.raining : -hours * (.35 + Math.max(this.temp, 0) * .03)));
     this.snow = clamp(key(SNOW, y) + this.extra); this.ice = key(ICE, y); this.apply(cam, dtReal);
   }

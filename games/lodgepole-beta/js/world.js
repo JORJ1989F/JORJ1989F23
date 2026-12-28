@@ -1,4 +1,5 @@
 // The valley: height field, ground materials, lake, creek, footprints.
+import { keepGet, keepPut } from './keep.js';
 import * as THREE from 'three';
 import { U, patch, RT, pass, blit, COMMON } from './gfx.js';
 import { Q } from './quality.js';
@@ -39,7 +40,10 @@ export function buildHeights(prog) {
   const e = cr.y[n - 1], o = Math.max(0, e); for (let i = 0; i < n; i++) cr.y[i] = lerp(cr.y[i], Math.max(cr.y[i] - o, .02), ss(n - 130, n - 10, i)); for (let i = 1; i < n; i++) cr.y[i] = Math.min(cr.y[i], cr.y[i - 1] - .0005);
   for (let i = 0; i < n; i++) cr.y[i] = Math.max(cr.y[i], .015);
   H = new Float32Array(NX * NZ); CAB.y = 6.4;
-  return { step(j) { for (let i = 0; i < NX; i++) H[j * NX + i] = shape(i - HALF, j - HALF); } };
+  return { step(j) { for (let i = 0; i < NX; i++) H[j * NX + i] = shape(i - HALF, j - HALF); },
+    // The ground is the same on every visit, so after the first it is taken from the cupboard. 400 spots are checked against the code first; one wrong and it is all worked out again.
+    async load() { try { const b = await keepGet('ground'); if (!b || b.byteLength !== H.byteLength) return false; const C = new Float32Array(b); for (let q = 0; q < 400; q++) { const k = (q * 5231 + 977) % (NX * NZ), i = k % NX, j = (k / NX) | 0; if (!(Math.abs(C[k] - Math.fround(shape(i - HALF, j - HALF))) < 1e-4)) return false; } H.set(C); return true; } catch (e) { return false; } },
+    store() { keepPut('ground', H.slice().buffer); } };
 }
 // The far side. Streams set the level of the ground around them, hills grow with distance from water, and the edges meet the country outside.
 const rim = (x, z) => { const r = Math.hypot(x, z); return r < 800 || !MT.h ? base(x, z) : r > 1000 ? mtn(x, z) : lerp(base(x, z), mtn(x, z), ss(800, 1000, r)); };

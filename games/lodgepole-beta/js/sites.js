@@ -81,4 +81,4 @@ export const ROADS = [road(1.1, [[270, 44], [330, 30], [396, 34], [462, 32], [50
   // hot water in the basin: x, z, radius, k: 0 boiling and blue, 1 right for a bath, 2 mud
   POOLS = [{ x: 1396, z: 52, r: 9.5, k: 0 }, { x: 1424, z: 86, r: 3.5, k: 1 }, { x: 1382, z: 86, r: 3.2, k: 2 }, { x: 1424, z: 62, r: 4.2, k: 0 }, { x: 1374, z: 44, r: 2.6, k: 2 }, { x: 1408, z: 98, r: 2.8, k: 0 }], GEYSER = { x: 1416, z: 40 },
   GULLY = [[1140, 430, 86], [1128, 380, 74], [1124, 336, 65.5], [1140, 296, 66.4], [1160, 262, 66]];
-export const site = id => SITES.find(s => s.id === id);
+const BY = new Map(); export const site = id => { let s = BY.get(id); if (s === undefined) { s = SITES.find(s => s.id === id); if (s) BY.set(id, s); } return s; };

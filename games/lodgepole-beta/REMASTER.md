@@ -1,4 +1,4 @@
-# Green Hill Beta 0.9: notes
+# Green Hill Beta 0.10: notes
 
 Produced by Jack Orville Rose Jr
 
@@ -51,3 +51,40 @@ Graphics chooser, new menus, the long settings lists, controller remapping, new 
 - **Weather with a plan** (`js/plan.js`): a pressure wave decides the weather for the whole year from one number per game. The barometer reads the wave, the thermometer reads the air, and the **almanac** (`js/almanac.js`) reads the plan: checked over 200 days, all 4,800 hours matched.
 - **Big snows** (`js/snowin.js`): up to three a winter. Snow loads the roof in four parts, drifts against the door, and can bring the roof in. Shovel it off.
 - **The thing that follows you at night** (`js/stalker.js`): heard, never seen, only its shadow. It never touches you. It can be switched off in Settings.
+
+
+## 0.10, December 28, 2026: steadier, quicker to start, and a facelift
+
+### The play window
+- The game, the title and every menu now sit inside one box. It starts at **one third of the screen**, set to **4K**, with **effects off**. A small window drawn at 4K is the sharpest picture for the least work.
+- Settings has **Play window**: one third, half, two thirds, or fill the browser. A click on the dark mat round the window fills the browser. Full screen always fills the screen. On a phone or tablet the window always fills the screen.
+- Everything is measured from the box, not the browser window (`cqw`, `cqh`, `@container box` in `index.html`; `boxW`, `boxH` in `main.js` and `demo.js`). The script at the top of `index.html` owns the box.
+- These starting settings are applied once to a browser that had older settings. After that, whatever is picked in Settings stays.
+
+### Effects off
+- A new detail level below Low (`engine.js`, `quality.js`, `gfx.js`): no glow, sun rays, film grain, dark corners or local contrast, and the shared "stand out" outlines are off. Exposure, colour and sharpening stay, because the picture needs them. Low, Medium, High and Ultra are as they were.
+
+### Starting up
+- The shape of the ground is worked out once and kept in the browser (`keep.js`, `world.js`). 400 spots are checked against the code on every start; one wrong and it is worked out again.
+- Looking up a place by name was a search through a list, done millions of times while the ground was shaped. It is a direct lookup now (`sites.js`).
+- On the test computer (no graphics card) a first start is about the same as before, 22 to 26 seconds, and a second start takes about 17. A computer with a graphics card will differ.
+
+### Steadier
+- **Saves.** The save before the current one is kept as a spare every few minutes. A save that does not read back whole is never offered: the spare is used, and if neither opens, the save is set aside (`lodgepole-beta.v1.bad`), not deleted, and the title screen says so. Before, a damaged save left Continue doing nothing.
+- A game with a broken position, health or clock is not written over a good save. If storage is full, the spare is given up so the save itself fits.
+- **Frames.** One frame that fails is logged and skipped. If frames keep failing for three seconds, saving stops, the player is told and offered a reload. Saving comes back only after the game has run clean again.
+- **Settings.** A setting saved with a wrong value goes back to its usual value instead of stopping the start.
+- **Graphics card lost.** The message has a Reload button, and the page reloads itself if the card comes back.
+- A start that fails shows a Reload button.
+
+### Facelift
+- One idea on every screen: the **trail blaze**, the block of paint on a tree that says "this way". It marks the menu item you are on, the open tab, the selected choice, the loading bar, notes from the game and key prompts.
+- Square-cornered cards with a thin outline, a quieter Close button, outlined second buttons, numbers that do not jiggle, thin scroll bars.
+- In a small window everything is a size down and the title menu goes to two columns, so nothing is cut off at 640 by 360. The health bars step out of the way while a menu is open.
+- No feature, shortcut or saved game was removed.
+
+### Checked
+By script, on a computer with no graphics card: a first start with no settings on a 1920 by 1080 screen (window 640 by 360, 3840 by 2160 set, effects off); title, Settings, Controls, About, New game and 18 in-game menus at 640 by 360 with nothing out of reach; walking; save and continue; four restarts with nothing piling up; free roam in four seasons and five kinds of weather; the demo starting; all four window sizes; a mouse click landing on the right button in the offset window; six kinds of damaged save; a full storage; a fault in every frame; a lost graphics card.
+
+### Not checked
+Frame rate on a real graphics card, and whether 4K in a small window is smooth on it. Mouse capture and full screen in a real browser. Firefox and Safari. A controller. Phones. Sound. A long play session. The story film.

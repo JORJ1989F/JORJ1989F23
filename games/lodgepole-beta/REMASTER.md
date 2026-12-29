@@ -1,4 +1,4 @@
-# Green Hill Beta 0.10: notes
+# Green Hill Beta 0.11: notes
 
 Produced by Jack Orville Rose Jr
 
@@ -88,3 +88,33 @@ By script, on a computer with no graphics card: a first start with no settings o
 
 ### Not checked
 Frame rate on a real graphics card, and whether 4K in a small window is smooth on it. Mouse capture and full screen in a real browser. Firefox and Safari. A controller. Phones. Sound. A long play session. The story film.
+
+
+## 0.11, December 29, 2026: a second pass on the look
+
+### The picture with effects off
+- "Effects off" now shows more of the scene itself: about half as much grass again, fuller trees at a distance, thicker fur on the animals, and shadows with finer detail and soft edges (`engine.js`, `quality.js`). Nothing is laid over the picture; glow, rays, grain and the rest stay off.
+- Flowers and ground cover stay at Low's amount, and the shadow map stays at 2000 so it is redrawn every other frame. A frame is about 4.8 million triangles and 420 draw calls, against 4.95 million and 472 in 0.10.
+
+### Screens
+- The cabin at first light (`art/load.jpg`, a picture taken from the game at High) sits behind the loading screen. The same picture, out of focus and dark, fills the screen round the small play window in place of flat black.
+- Health, warmth and the other bars, the clock and the compass have a dark edge so they read over snow and bright sky.
+- The Body screen has thicker bars with larger numbers; a low bar turns its label and number red as well as the bar.
+- Journal and calendar pages have a little light at the top and shade at the bottom instead of one flat colour.
+- Buttons that cannot be used yet are an outline, not a grey block.
+- Cards leave room at the bottom for the credit line, which was covering the last row.
+
+### Speed test
+Done by counting what a frame draws and by timing the code, because the test computer has no graphics card and cannot give a true frame rate.
+- **Where a frame goes.** The game's own code takes about 4 milliseconds a frame; the rest is the graphics card. Of 4.8 million triangles, plants are about half (grass, flowers, ground cover, undergrowth), trees 0.8 million, shadows 0.5 million, the land 0.4 million.
+- **A first pass at a fuller scene cost 54% more triangles** (7.6 million). It was cut back to the mix above, which is lighter than 0.10.
+- **Behind a menu** the game is stopped, so the world is now drawn 30 times a second instead of every frame (`main.js`). The menu itself is not slowed.
+- **Leaks.** Two laps round six places far apart, opening four menus at each: memory held at 776 to 779 MB, objects in the scene at about 2,700, page elements at 233. Shapes kept by the graphics card rose from 911 to about 1,900 on the first lap and stopped rising on the second, so that is a store that fills, not a leak.
+- **Loops.** One frame loop, no timers of its own. Two shared timers (picture grading every 1.5 seconds, controller rumble) both stand down when not needed.
+- **Found and left alone.** The game holds about 780 MB of memory on any setting. That is too much for many phones and is the next thing worth doing. The first time new things come into view there is a pause while their shaders are built; the game already builds the rest two seconds after play starts.
+
+### Checked
+Start, title, 22 menus at 640 by 360 with nothing out of reach, walking and sprinting, save and continue. The loading screen and the mat on a 1920 by 1080 screen. A click on the mat. The leak run above.
+
+### Not checked
+The frame rate on a real graphics card. Everything else in the 0.10 list.

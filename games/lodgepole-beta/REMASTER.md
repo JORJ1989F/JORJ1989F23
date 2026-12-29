@@ -118,3 +118,6 @@ Start, title, 22 menus at 640 by 360 with nothing out of reach, walking and spri
 
 ### Not checked
 The frame rate on a real graphics card. Everything else in the 0.10 list.
+
+### Fixed on December 29: the story film's place shots
+- 0.10 broke the camera in the 33 shots of "See the story" that look at a place (the truck, the road, Harrow, the Hollow and others): the picture stayed wherever the last shot left it. The change that made sizes follow the play window had also renamed one camera value in `demo.js`. It is put back, and `demo.js` now differs from the 0.9 file only in its sizes.
